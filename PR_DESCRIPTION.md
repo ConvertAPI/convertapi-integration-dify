@@ -5,7 +5,7 @@
 - **Author**: convertapi
 - **Plugin name**: convertapi
 - **Version**: 0.1.0
-- **Source repository**: https://github.com/ConvertAPI/convertapi-dify
+- **Source repository**: https://github.com/ConvertAPI/convertapi-integration-dify
 - **Contact**: support@convertapi.com
 
 ## Submission type

@@ -27,7 +27,7 @@ meta:
   minimum_dify_version: 1.0.0
 created_at: 2026-11-09T12:00:00Z
 privacy: PRIVACY.md
-repo: https://github.com/ConvertAPI/convertapi-dify
+repo: https://github.com/ConvertAPI/convertapi-integration-dify
 contact: support@convertapi.com
 tags:
   - productivity
