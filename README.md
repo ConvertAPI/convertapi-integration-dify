@@ -2,7 +2,7 @@
 
 Official [ConvertAPI](https://www.convertapi.com) plugin for Dify. Convert files between 300+ formats in your workflows, chatflows and agents: Office and HTML to PDF with layout as in Word, PDF to editable Word and Excel, merge, compress and OCR PDFs.
 
-**Author:** ConvertAPI (UAB ConvertAPI) · **Source:** https://github.com/ConvertAPI/convertapi-dify · **Contact:** support@convertapi.com · **License:** MIT
+**Author:** ConvertAPI (UAB ConvertAPI) · **Source:** https://github.com/ConvertAPI/convertapi-integration-dify · **Contact:** support@convertapi.com · **License:** MIT
 
 ## Tools
 
@@ -49,4 +49,4 @@ Files are sent to ConvertAPI for conversion and are processed in memory: the plu
 
 ## Support
 
-Email support@convertapi.com or open an issue at https://github.com/ConvertAPI/convertapi-dify/issues.
+Email support@convertapi.com or open an issue at https://github.com/ConvertAPI/convertapi-integration-dify/issues.
