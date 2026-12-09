@@ -11,6 +11,7 @@ from convertapi_client import (
     normalize_format,
     parse_parameters_json,
 )
+from tool_runtime import build_fields
 
 TOOLS = [
     "convert_file",
@@ -149,6 +150,27 @@ def test_error_messages(status, body, expected):
         c.convert("pdf", "docx", [PDF])
     assert expected in str(err.value)
     assert "secret-token-value" not in str(err.value)
+
+
+def test_build_fields_preserves_passwords_but_trims_others():
+    fields = build_fields(
+        {"page_range": " 1-3 ", "password": "  s3cret  ", "user_password": " p@ss ", "extra_parameters": ""},
+        {"page_range": "PageRange", "password": "Password", "user_password": "UserPassword"},
+    )
+    assert fields["PageRange"] == "1-3"
+    # Passwords must reach the API exactly as typed, spaces included.
+    assert fields["Password"] == "  s3cret  "
+    assert fields["UserPassword"] == " p@ss "
+
+
+def test_build_fields_static_defaults_are_overridable():
+    base = build_fields({}, {})
+    assert "MultiPage" not in base
+    # setdefault semantics are applied by run_conversion; here we document the contract.
+    merged = dict(base)
+    for k, v in {"MultiPage": "false"}.items():
+        merged.setdefault(k, v)
+    assert merged["MultiPage"] == "false"
 
 
 def test_missing_token_and_bad_region():

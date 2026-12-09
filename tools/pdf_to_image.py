@@ -12,6 +12,9 @@ class PdfToImageTool(Tool):
         image_format = str(tool_parameters.get("output_format") or "jpg").strip().lower()
         if image_format not in {"jpg", "png", "webp", "tiff"}:
             image_format = "jpg"
+        # pdf/to/tiff defaults MultiPage=true (one combined TIFF); this tool returns
+        # one image per page, so force a file per page unless the user overrides it.
+        static_fields = {"MultiPage": "false"} if image_format == "tiff" else None
         yield from run_conversion(
             self,
             tool_parameters,
@@ -23,4 +26,5 @@ class PdfToImageTool(Tool):
                 "image_resolution": "ImageResolution",
                 "password": "Password",
             },
+            static_fields=static_fields,
         )
