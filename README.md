@@ -1,6 +1,6 @@
 # ConvertAPI
 
-Official [ConvertAPI](https://www.convertapi.com) plugin for Dify. Convert files between 300+ formats in your workflows, chatflows and agents: Office and HTML to PDF with layout as in Word, PDF to editable Word and Excel, merge, compress and OCR PDFs.
+Official [ConvertAPI](https://www.convertapi.com) plugin for Dify. Convert files between 300+ formats and run a full PDF toolkit in your workflows, chatflows and agents: Office, HTML and images to PDF with layout as in Word, PDF to editable Word, Excel and PowerPoint, and PDF operations such as merge, split, compress, protect, OCR and watermark.
 
 **Author:** ConvertAPI (UAB ConvertAPI) · **Source:** https://github.com/ConvertAPI/convertapi-integration-dify · **Contact:** support@convertapi.com · **License:** MIT
 
@@ -10,11 +10,24 @@ Official [ConvertAPI](https://www.convertapi.com) plugin for Dify. Convert files
 | --- | --- |
 | **Convert File** | Any format pair ConvertAPI supports: DOCX → PDF, PDF → JPG, HTML → DOCX, XLSX → CSV, PPTX → PNG and more. Set the output format as a file extension. |
 | **Office / HTML to PDF** | Word, Excel, PowerPoint, OpenDocument, RTF, TXT, Markdown or HTML to PDF. Optional PDF/A for archiving. |
+| **Image to PDF** | JPG, PNG, HEIC, TIFF, WebP, GIF, BMP or SVG into a PDF, with page size and orientation. |
 | **PDF to Word** | PDF to editable DOCX. Scanned pages are recognized with OCR. Optional page range and password. |
 | **PDF to Excel** | Extract the tables of a PDF into an XLSX workbook, one sheet per page or all on one sheet. |
+| **PDF to PowerPoint** | PDF to an editable PPTX presentation, one slide per page. |
+| **PDF to Image** | Render each page as a JPG, PNG, WebP or TIFF at the resolution you choose. |
+| **PDF to Text** | Extract a PDF's text into a TXT file; scanned pages are read with OCR. |
+| **PDF to PDF/A** | Convert a PDF to a PDF/A archival file; choose the conformance level. |
 | **Merge PDF** | Combine two or more PDFs into one, in the given order, with optional bookmarks per file. |
+| **Split PDF** | Split a PDF by page count, by ranges, into single pages, or at bookmarks. |
+| **Rotate PDF** | Rotate pages by 90, 180 or 270 degrees, optionally for a page range. |
+| **Delete PDF Pages** | Remove the given pages, or drop blank pages. |
+| **Flatten PDF** | Flatten form fields, widgets and annotations into static page content. |
+| **Protect PDF** | Encrypt a PDF with an open and/or owner password (AES-256 by default). |
+| **Unprotect PDF** | Remove password protection, given the current password. |
 | **Compress PDF** | Shrink a PDF by up to 90% with presets from lossless to smallest. |
 | **OCR PDF** | Make a scanned PDF searchable in 27 languages, or extract its text as a TXT file. |
+| **Add Text Watermark** | Stamp a text watermark such as DRAFT or CONFIDENTIAL, with style, color and opacity. |
+| **Add Image Watermark** | Overlay a logo or image as a watermark or stamp. |
 
 Every tool takes Dify files as input and returns the converted files as Dify files, plus a JSON summary (file names, sizes, conversion cost). An optional **Extra parameters (JSON)** field passes any other ConvertAPI parameter, for example `{"PageRange": "1-3"}`; each converter's parameters are listed on its page at https://www.convertapi.com/api.
 

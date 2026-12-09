@@ -1,0 +1,113 @@
+identity:
+  name: text_watermark_pdf
+  author: convertapi
+  label:
+    en_US: Add Text Watermark
+description:
+  human:
+    en_US: Stamp a text watermark onto a PDF, for example DRAFT or CONFIDENTIAL.
+  llm: Add a text watermark or stamp to a PDF.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to watermark.
+    llm_description: The PDF file to add a text watermark to.
+  - name: text
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Watermark text
+    human_description:
+      en_US: The text to stamp, for example DRAFT or CONFIDENTIAL.
+    llm_description: The watermark text to stamp onto the PDF.
+  - name: style
+    type: select
+    required: false
+    default: watermark
+    form: form
+    label:
+      en_US: Style
+    human_description:
+      en_US: Watermark (large, diagonal, semi-transparent) or stamp (placed once).
+    llm_description: "watermark for a large diagonal semi-transparent mark, or stamp for a single placement."
+    options:
+      - value: watermark
+        label:
+          en_US: Watermark
+      - value: stamp
+        label:
+          en_US: Stamp
+  - name: font_size
+    type: number
+    required: false
+    default: 40
+    form: form
+    label:
+      en_US: Font size
+    human_description:
+      en_US: Watermark font size in points.
+    llm_description: Watermark font size in points (default 40).
+  - name: font_color
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Font color
+    human_description:
+      en_US: Watermark color as a hex code, for example #FF0000.
+    llm_description: Watermark font color as a hex code such as #FF0000.
+  - name: opacity
+    type: number
+    required: false
+    default: 100
+    form: form
+    label:
+      en_US: Opacity
+    human_description:
+      en_US: Opacity from 0 (invisible) to 100 (solid).
+    llm_description: Opacity level from 0 to 100 (default 100).
+  - name: rotate
+    type: number
+    required: false
+    form: form
+    label:
+      en_US: Rotation
+    human_description:
+      en_US: Rotation of the watermark in degrees.
+    llm_description: Rotation of the watermark text in degrees.
+  - name: page_range
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Page range
+    human_description:
+      en_US: Pages to watermark, for example 1-10 or 1,2,5. Leave empty for all pages.
+    llm_description: Pages to watermark, for example 1-10 or 1,2,5. Leave empty for all pages.
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"HorizontalAlignment": "right"}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/text_watermark_pdf.py

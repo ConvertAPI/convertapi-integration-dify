@@ -1,0 +1,40 @@
+identity:
+  name: unprotect_pdf
+  author: convertapi
+  label:
+    en_US: Unprotect PDF
+description:
+  human:
+    en_US: Remove password protection from a PDF, given its current password.
+  llm: Decrypt a password-protected PDF and return an unprotected copy. Requires the current password.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The protected PDF.
+    llm_description: The password-protected PDF file to decrypt.
+  - name: password
+    type: secret-input
+    required: true
+    form: form
+    label:
+      en_US: Password
+    human_description:
+      en_US: The current password of the PDF.
+    llm_description: The current password required to open or decrypt the PDF.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/unprotect_pdf.py

@@ -15,11 +15,24 @@ from convertapi_client import (
 TOOLS = [
     "convert_file",
     "office_to_pdf",
+    "image_to_pdf",
     "pdf_to_word",
     "pdf_to_excel",
+    "pdf_to_powerpoint",
+    "pdf_to_image",
+    "pdf_to_text",
+    "pdf_to_pdfa",
     "merge_pdf",
+    "split_pdf",
+    "rotate_pdf",
+    "delete_pages",
+    "flatten_pdf",
+    "protect_pdf",
+    "unprotect_pdf",
     "compress_pdf",
     "ocr_pdf",
+    "text_watermark_pdf",
+    "image_watermark_pdf",
 ]
 
 
@@ -33,6 +46,24 @@ def test_plugin_loads_like_dify(registration):
     creds = {c.name: c for c in provider.credentials_schema}
     assert creds["api_token"].required is True
     assert creds["region"].default == "global"
+
+
+def test_ocr_language_codes_match_api(registration):
+    """The OCR language dropdown must use the API's BCP 47 codes (not fa/ua/zh-cn)."""
+    provider = registration.tools_configuration[0]
+    ocr = next(t for t in provider.tools if t.identity.name == "ocr_pdf")
+    language = next(p for p in ocr.parameters if p.name == "language")
+    codes = {o.value for o in language.options}
+    assert {"fr", "uk", "zh-Hans", "zh-Hant"} <= codes
+    assert not ({"fa", "ua", "zh-cn", "zh-tw"} & codes)
+
+
+def test_watermark_tool_has_required_second_file(registration):
+    """The image watermark tool must expose a required ImageFile input."""
+    provider = registration.tools_configuration[0]
+    wm = next(t for t in provider.tools if t.identity.name == "image_watermark_pdf")
+    image_file = next(p for p in wm.parameters if p.name == "image_file")
+    assert str(image_file.type) .endswith("file") and image_file.required is True
 
 
 class FakeResponse:
@@ -86,6 +117,18 @@ def test_request_shape_merge_and_region():
     url, kwargs = s.calls[0]
     assert url == "https://eu-v2.convertapi.com/convert/pdf/to/merge"
     assert [f[0] for f in kwargs["files"]] == ["Files[0]", "Files[1]"]
+
+
+def test_request_shape_extra_files_image_watermark():
+    c, s = client(FakeResponse(200, {"Files": [{"FileName": "wm.pdf", "FileData": "YQ=="}]}))
+    logo = InputFile("logo.png", b"\x89PNG", "image/png")
+    c.convert("pdf", "image-watermark", [PDF], {"Opacity": "50"}, {"ImageFile": logo})
+    url, kwargs = s.calls[0]
+    assert url == "https://v2.convertapi.com/convert/pdf/to/image-watermark"
+    fields = [f[0] for f in kwargs["files"]]
+    assert fields == ["File", "ImageFile"]
+    assert kwargs["files"][1][1][0] == "logo.png"
+    assert kwargs["data"] == {"Opacity": "50", "StoreFile": "false"}
 
 
 @pytest.mark.parametrize(

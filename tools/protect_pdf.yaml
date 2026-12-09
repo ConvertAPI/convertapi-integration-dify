@@ -1,0 +1,81 @@
+identity:
+  name: protect_pdf
+  author: convertapi
+  label:
+    en_US: Protect PDF
+description:
+  human:
+    en_US: Encrypt a PDF with a password. Set an open password and/or an owner (permissions) password.
+  llm: Password-protect and encrypt a PDF. Set a user password required to open the file, an owner password to control permissions, or both.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to protect.
+    llm_description: The PDF file to encrypt.
+  - name: user_password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password (user)
+    human_description:
+      en_US: Password that will be required to open the output PDF.
+    llm_description: The password that will be required to open the resulting PDF.
+  - name: owner_password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Owner (permissions) password
+    human_description:
+      en_US: Password that controls permissions such as printing and editing.
+    llm_description: The owner password that controls document permissions.
+  - name: encryption_algorithm
+    type: select
+    required: false
+    default: Aes256Bit
+    form: form
+    label:
+      en_US: Encryption algorithm
+    human_description:
+      en_US: Encryption strength. AES-256 is recommended.
+    llm_description: "Encryption algorithm: Aes256Bit (default, PDF 2.0), Aes128Bit, Standard128Bit or Standard40Bit (RC4)."
+    options:
+      - value: Aes256Bit
+        label:
+          en_US: AES 256-bit (PDF 2.0)
+      - value: Aes128Bit
+        label:
+          en_US: AES 128-bit
+      - value: Standard128Bit
+        label:
+          en_US: RC4 128-bit
+      - value: Standard40Bit
+        label:
+          en_US: RC4 40-bit
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Current open password
+    human_description:
+      en_US: If the input PDF is already password-protected, its current open password.
+    llm_description: The current open password, only if the input PDF is already protected.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"PrintDocument": false}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/protect_pdf.py

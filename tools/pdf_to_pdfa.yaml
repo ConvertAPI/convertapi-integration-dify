@@ -1,0 +1,78 @@
+identity:
+  name: pdf_to_pdfa
+  author: convertapi
+  label:
+    en_US: PDF to PDF/A
+description:
+  human:
+    en_US: Convert a PDF into a PDF/A file for long-term archiving and compliance.
+  llm: Convert a PDF to a PDF/A-compliant archival document.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to convert to PDF/A.
+    llm_description: The PDF file to convert to PDF/A.
+  - name: pdfa_version
+    type: select
+    required: false
+    default: pdfA2b
+    form: form
+    label:
+      en_US: PDF/A version
+    human_description:
+      en_US: PDF/A conformance level. PDF/A-2b is a common default.
+    llm_description: "PDF/A conformance level, for example pdfA1b, pdfA2b (default), pdfA3b or pdfA4."
+    options:
+      - value: pdfA1a
+        label:
+          en_US: PDF/A-1a
+      - value: pdfA1b
+        label:
+          en_US: PDF/A-1b
+      - value: pdfA2a
+        label:
+          en_US: PDF/A-2a
+      - value: pdfA2b
+        label:
+          en_US: PDF/A-2b
+      - value: pdfA2u
+        label:
+          en_US: PDF/A-2u
+      - value: pdfA3a
+        label:
+          en_US: PDF/A-3a
+      - value: pdfA3b
+        label:
+          en_US: PDF/A-3b
+      - value: pdfA3u
+        label:
+          en_US: PDF/A-3u
+      - value: pdfA4
+        label:
+          en_US: PDF/A-4
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"Linearize": true}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/pdf_to_pdfa.py

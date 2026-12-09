@@ -1,0 +1,69 @@
+identity:
+  name: rotate_pdf
+  author: convertapi
+  label:
+    en_US: Rotate PDF
+description:
+  human:
+    en_US: Rotate the pages of a PDF by 90, 180 or 270 degrees.
+  llm: Rotate the pages of a PDF by a given angle.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to rotate.
+    llm_description: The PDF file to rotate.
+  - name: angle
+    type: select
+    required: false
+    default: "90"
+    form: llm
+    label:
+      en_US: Rotation angle
+    human_description:
+      en_US: Clockwise rotation in degrees.
+    llm_description: "Clockwise rotation angle in degrees: 90 (default), 180 or 270."
+    options:
+      - value: "90"
+        label:
+          en_US: 90 degrees
+      - value: "180"
+        label:
+          en_US: 180 degrees
+      - value: "270"
+        label:
+          en_US: 270 degrees
+  - name: page_range
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Page range
+    human_description:
+      en_US: Pages to rotate, for example 1-10 or 1,2,5. Leave empty for all pages.
+    llm_description: Pages to rotate, for example 1-10 or 1,2,5. Leave empty for all pages.
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"AutoRotate": true}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/rotate_pdf.py

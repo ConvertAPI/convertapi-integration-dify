@@ -26,7 +26,7 @@ parameters:
       en_US: Language
     human_description:
       en_US: Language of the text in the document.
-    llm_description: "Language code of the document text: ar, ca, zh-cn, zh-tw, da, nl, en, fi, fa (French), de, el, he, it, ja, ko, lt, no, pl, pt, ro, ru, sl, es, sv, tr, ua, th."
+    llm_description: "BCP 47 language code of the document text: ar, ca, zh-Hans, zh-Hant, da, nl, en, fi, fr, de, el, he, it, ja, ko, lt, no, pl, pt, ro, ru, sl, es, sv, th, tr, uk."
     options:
       - value: "ar"
         label:
@@ -34,10 +34,10 @@ parameters:
       - value: "ca"
         label:
           en_US: Catalan
-      - value: "zh-cn"
+      - value: "zh-Hans"
         label:
           en_US: Chinese Simplified
-      - value: "zh-tw"
+      - value: "zh-Hant"
         label:
           en_US: Chinese Traditional
       - value: "da"
@@ -52,7 +52,7 @@ parameters:
       - value: "fi"
         label:
           en_US: Finnish
-      - value: "fa"
+      - value: "fr"
         label:
           en_US: French
       - value: "de"
@@ -106,7 +106,7 @@ parameters:
       - value: "tr"
         label:
           en_US: Turkish
-      - value: "ua"
+      - value: "uk"
         label:
           en_US: Ukrainian
   - name: output_type

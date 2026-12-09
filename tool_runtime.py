@@ -89,7 +89,14 @@ def run_conversion(
     multiple: bool = False,
     min_files: int = 1,
     field_mapping: dict[str, str] | None = None,
+    extra_file_params: dict[str, str] | None = None,
+    source_aliases: dict[str, str] | None = None,
 ) -> Generator[ToolInvokeMessage, None, None]:
+    aliases = source_aliases or {}
+
+    def canonical(fmt: str) -> str:
+        return aliases.get(fmt, fmt)
+
     try:
         raw = tool_parameters.get(file_parameter)
         if multiple:
@@ -100,7 +107,7 @@ def run_conversion(
         else:
             inputs = [read_dify_file(raw, file_parameter)]
 
-        source = normalize_format(source_format) or inputs[0].extension
+        source = canonical(normalize_format(source_format) or inputs[0].extension)
         if not source:
             raise ConvertApiError(
                 f"Cannot tell the format of '{inputs[0].filename}'. Give the file an extension"
@@ -108,7 +115,7 @@ def run_conversion(
             )
         if allowed_sources is not None:
             for item in inputs:
-                fmt = normalize_format(source_format) or item.extension
+                fmt = canonical(normalize_format(source_format) or item.extension)
                 if fmt not in allowed_sources:
                     raise ConvertApiError(
                         f"'{item.filename}' is a {fmt.upper() or 'file with no extension'}; this tool accepts "
@@ -117,8 +124,16 @@ def run_conversion(
                     )
 
         fields = build_fields(tool_parameters, field_mapping or {})
+
+        extra_files: dict[str, InputFile] = {}
+        for dify_name, api_name in (extra_file_params or {}).items():
+            raw_extra = tool_parameters.get(dify_name)
+            if raw_extra is None or (isinstance(raw_extra, (list, tuple)) and not raw_extra):
+                continue
+            extra_files[api_name] = read_dify_file(raw_extra, dify_name)
+
         client = ConvertApiClient(tool.runtime.credentials)
-        result = client.convert(source, target_format, inputs, fields)
+        result = client.convert(source, target_format, inputs, fields, extra_files or None)
         yield from emit_result(tool, action, inputs, source, result.files[0].extension, result)
     except ConvertApiError as exc:
         raise fail(action, str(exc)) from None

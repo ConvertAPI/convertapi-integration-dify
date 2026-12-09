@@ -1,0 +1,59 @@
+identity:
+  name: delete_pages
+  author: convertapi
+  label:
+    en_US: Delete PDF Pages
+description:
+  human:
+    en_US: Remove the given pages from a PDF, or drop blank pages.
+  llm: Delete specific pages from a PDF by page range, and optionally remove blank pages.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to remove pages from.
+    llm_description: The PDF file to remove pages from.
+  - name: page_range
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Pages to delete
+    human_description:
+      en_US: Pages to remove, for example 2 or 3-5 or 1,4,7.
+    llm_description: The pages to delete, for example 2, 3-5 or 1,4,7.
+  - name: delete_blank_pages
+    type: boolean
+    required: false
+    default: false
+    form: form
+    label:
+      en_US: Delete blank pages
+    human_description:
+      en_US: Also remove pages that are blank.
+    llm_description: Set true to also remove blank pages.
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/delete_pages.py
