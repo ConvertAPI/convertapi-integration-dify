@@ -163,14 +163,44 @@ def test_build_fields_preserves_passwords_but_trims_others():
     assert fields["UserPassword"] == " p@ss "
 
 
-def test_build_fields_static_defaults_are_overridable():
-    base = build_fields({}, {})
-    assert "MultiPage" not in base
-    # setdefault semantics are applied by run_conversion; here we document the contract.
-    merged = dict(base)
-    for k, v in {"MultiPage": "false"}.items():
-        merged.setdefault(k, v)
-    assert merged["MultiPage"] == "false"
+def test_pdf_to_image_tiff_multipage_through_tool(registration, monkeypatch):
+    """PDF to Image must send MultiPage=false for TIFF, overridable, and nothing for JPG."""
+    import tool_runtime
+    from convertapi_client import ConversionResult, OutputFile
+
+    captured: dict = {}
+
+    class FakeClient:
+        def __init__(self, credentials, session=None):
+            pass
+
+        def convert(self, source, target, files, parameters=None, extra_files=None):
+            captured["target"] = target
+            captured["fields"] = dict(parameters or {})
+            return ConversionResult(files=[OutputFile(f"demo.{target}", target, 4, b"II*\x00")], conversion_cost=1)
+
+    monkeypatch.setattr(tool_runtime, "ConvertApiClient", FakeClient)
+
+    from dify_plugin.entities.tool import ToolRuntime
+
+    cls = registration.get_tool_cls("convertapi", "pdf_to_image")
+
+    class FakeFile:
+        filename = "demo.pdf"
+        extension = ".pdf"
+        mime_type = "application/pdf"
+        blob = b"%PDF-1.4"
+
+    def run(params):
+        captured.clear()
+        inst = cls(runtime=ToolRuntime(credentials={"api_token": "x"}, user_id="t", session_id="t"), session=None)
+        list(inst._invoke({"input_file": FakeFile(), **params}))
+        return captured
+
+    assert run({"output_format": "tiff"})["fields"].get("MultiPage") == "false"
+    assert run({"output_format": "tiff", "extra_parameters": '{"MultiPage": true}'})["fields"].get("MultiPage") == "true"
+    jpg = run({"output_format": "jpg"})
+    assert jpg["target"] == "jpg" and "MultiPage" not in jpg["fields"]
 
 
 def test_missing_token_and_bad_region():
