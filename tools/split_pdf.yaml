@@ -1,0 +1,72 @@
+identity:
+  name: split_pdf
+  author: convertapi
+  label:
+    en_US: Split PDF
+description:
+  human:
+    en_US: Split a PDF into several PDFs by a fixed page count, by ranges, or into single pages.
+  llm: Split a PDF into multiple PDF files. Returns one or more PDFs depending on the split mode.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to split.
+    llm_description: The PDF file to split.
+  - name: mode
+    type: select
+    required: false
+    default: pagecount
+    form: llm
+    label:
+      en_US: Split mode
+    human_description:
+      en_US: How to split the PDF.
+    llm_description: "Split mode: pagecount (every N pages, N from the value), ranges (page ranges from the value, e.g. 1-3,4-6), singlepages (one file per page), bookmark (split at top-level bookmarks)."
+    options:
+      - value: pagecount
+        label:
+          en_US: Every N pages
+      - value: ranges
+        label:
+          en_US: Page ranges
+      - value: singlepages
+        label:
+          en_US: Single pages
+      - value: bookmark
+        label:
+          en_US: At bookmarks
+  - name: value
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Split value
+    human_description:
+      en_US: 'For "Every N pages" the number N (e.g. 1). For "Page ranges" the ranges (e.g. 1-3,4-6). Not used for single pages or bookmarks.'
+    llm_description: 'The number of pages per file for pagecount mode (e.g. 1), or the page ranges for ranges mode (e.g. 1-3,4-6). Leave empty for singlepages and bookmark modes.'
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"MergeOutput": true}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/split_pdf.py

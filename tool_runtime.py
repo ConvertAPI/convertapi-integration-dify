@@ -33,7 +33,11 @@ def build_fields(tool_parameters: dict[str, Any], mapping: dict[str, str]) -> di
         value = tool_parameters.get(dify_name)
         if value is None or (isinstance(value, str) and not value.strip()):
             continue
-        fields[api_name] = form_value(value.strip() if isinstance(value, str) else value)
+        if isinstance(value, str) and "password" in api_name.lower():
+            # Never alter a password: send it exactly as the user typed it.
+            fields[api_name] = value
+        else:
+            fields[api_name] = form_value(value.strip() if isinstance(value, str) else value)
     return fields
 
 
@@ -89,7 +93,15 @@ def run_conversion(
     multiple: bool = False,
     min_files: int = 1,
     field_mapping: dict[str, str] | None = None,
+    extra_file_params: dict[str, str] | None = None,
+    source_aliases: dict[str, str] | None = None,
+    static_fields: dict[str, str] | None = None,
 ) -> Generator[ToolInvokeMessage, None, None]:
+    aliases = source_aliases or {}
+
+    def canonical(fmt: str) -> str:
+        return aliases.get(fmt, fmt)
+
     try:
         raw = tool_parameters.get(file_parameter)
         if multiple:
@@ -100,7 +112,7 @@ def run_conversion(
         else:
             inputs = [read_dify_file(raw, file_parameter)]
 
-        source = normalize_format(source_format) or inputs[0].extension
+        source = canonical(normalize_format(source_format) or inputs[0].extension)
         if not source:
             raise ConvertApiError(
                 f"Cannot tell the format of '{inputs[0].filename}'. Give the file an extension"
@@ -108,7 +120,7 @@ def run_conversion(
             )
         if allowed_sources is not None:
             for item in inputs:
-                fmt = normalize_format(source_format) or item.extension
+                fmt = canonical(normalize_format(source_format) or item.extension)
                 if fmt not in allowed_sources:
                     raise ConvertApiError(
                         f"'{item.filename}' is a {fmt.upper() or 'file with no extension'}; this tool accepts "
@@ -117,8 +129,19 @@ def run_conversion(
                     )
 
         fields = build_fields(tool_parameters, field_mapping or {})
+        # Tool-enforced defaults the user can still override via extra parameters.
+        for api_name, value in (static_fields or {}).items():
+            fields.setdefault(api_name, value)
+
+        extra_files: dict[str, InputFile] = {}
+        for dify_name, api_name in (extra_file_params or {}).items():
+            raw_extra = tool_parameters.get(dify_name)
+            if raw_extra is None or (isinstance(raw_extra, (list, tuple)) and not raw_extra):
+                continue
+            extra_files[api_name] = read_dify_file(raw_extra, dify_name)
+
         client = ConvertApiClient(tool.runtime.credentials)
-        result = client.convert(source, target_format, inputs, fields)
+        result = client.convert(source, target_format, inputs, fields, extra_files or None)
         yield from emit_result(tool, action, inputs, source, result.files[0].extension, result)
     except ConvertApiError as exc:
         raise fail(action, str(exc)) from None

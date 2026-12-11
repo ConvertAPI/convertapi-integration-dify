@@ -1,0 +1,82 @@
+identity:
+  name: pdf_to_image
+  author: convertapi
+  label:
+    en_US: PDF to Image
+description:
+  human:
+    en_US: Render each page of a PDF as an image (JPG, PNG, WebP or TIFF), one image per page.
+  llm: Convert a PDF to images, one image file per page. Choose the output image format and resolution.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to render as images.
+    llm_description: The PDF file to render as images.
+  - name: output_format
+    type: select
+    required: false
+    default: jpg
+    form: llm
+    label:
+      en_US: Image format
+    human_description:
+      en_US: Image format for each page.
+    llm_description: "Output image format: jpg (default), png, webp or tiff."
+    options:
+      - value: jpg
+        label:
+          en_US: JPG
+      - value: png
+        label:
+          en_US: PNG
+      - value: webp
+        label:
+          en_US: WebP
+      - value: tiff
+        label:
+          en_US: TIFF
+  - name: image_resolution
+    type: number
+    required: false
+    default: 200
+    form: form
+    label:
+      en_US: Image resolution (DPI)
+    human_description:
+      en_US: Output resolution in DPI. Higher is sharper and larger.
+    llm_description: Output image resolution in DPI (for example 150, 200 or 300).
+  - name: page_range
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Page range
+    human_description:
+      en_US: Pages to render, for example 1-10 or 1,2,5. Leave empty for all pages.
+    llm_description: Pages to render, for example 1-10 or 1,2,5. Leave empty for all pages.
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"ScaleImage": true}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/pdf_to_image.py

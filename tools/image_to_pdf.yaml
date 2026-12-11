@@ -1,0 +1,90 @@
+identity:
+  name: image_to_pdf
+  author: convertapi
+  label:
+    en_US: Image to PDF
+description:
+  human:
+    en_US: Convert an image (JPG, PNG, HEIC, TIFF, WebP, GIF, BMP or SVG) into a PDF document.
+  llm: Convert a single image file (jpg, jpeg, png, heic, heif, tiff, tif, webp, gif, bmp, svg) to a PDF document.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: Image file
+    human_description:
+      en_US: The image to place into a PDF.
+    llm_description: The image file to convert to PDF.
+  - name: page_size
+    type: select
+    required: false
+    default: default
+    form: form
+    label:
+      en_US: Page size
+    human_description:
+      en_US: Page size of the PDF. Default keeps the image size.
+    llm_description: "Page size of the output PDF: default (image size), a3, a4, a5, letter or legal."
+    options:
+      - value: default
+        label:
+          en_US: Image size (default)
+      - value: a3
+        label:
+          en_US: A3
+      - value: a4
+        label:
+          en_US: A4
+      - value: a5
+        label:
+          en_US: A5
+      - value: letter
+        label:
+          en_US: Letter
+      - value: legal
+        label:
+          en_US: Legal
+  - name: page_orientation
+    type: select
+    required: false
+    default: default
+    form: form
+    label:
+      en_US: Page orientation
+    human_description:
+      en_US: Orientation of the PDF pages.
+    llm_description: "Page orientation: default (image orientation), portrait or landscape."
+    options:
+      - value: default
+        label:
+          en_US: Image orientation (default)
+      - value: portrait
+        label:
+          en_US: Portrait
+      - value: landscape
+        label:
+          en_US: Landscape
+  - name: pdfa
+    type: boolean
+    required: false
+    default: false
+    form: form
+    label:
+      en_US: PDF/A output
+    human_description:
+      en_US: Create a PDF/A-compliant file for long-term archiving.
+    llm_description: Set true to create a PDF/A file for archiving.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"MarginVertical": 20}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/image_to_pdf.py

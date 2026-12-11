@@ -181,6 +181,94 @@ def test_ocr_scanned_pdf(registration, token, demo_pdf):
     assert blobs[0][2].startswith(b"%PDF")
 
 
+@pytest.fixture(scope="module")
+def page_jpg(registration, token, demo_pdf):
+    _, blobs = ok(run(registration, token, "convert_file", {
+        "input_file": dify_file("demo.pdf", demo_pdf), "output_format": "jpg",
+        "extra_parameters": '{"PageRange": "1"}'}))
+    return blobs[0][2]
+
+
+def test_image_to_pdf(registration, token, page_jpg):
+    _, blobs = ok(run(registration, token, "image_to_pdf", {
+        "input_file": dify_file("page.jpg", page_jpg, "image/jpeg"), "page_size": "a4"}))
+    assert blobs[0][2].startswith(b"%PDF")
+
+
+def test_image_to_pdf_rejects_non_image(registration, token, demo_pdf):
+    text, summary, blobs = run(registration, token, "image_to_pdf", {"input_file": dify_file("a.pdf", demo_pdf)})
+    assert summary["status"] == "error" and not blobs and "this tool accepts" in text
+
+
+def test_pdf_to_powerpoint(registration, token, demo_pdf):
+    name, mime, data = ok(run(registration, token, "pdf_to_powerpoint", {
+        "input_file": dify_file("demo.pdf", demo_pdf), "page_range": "1-2"}))[1][0]
+    assert name.endswith(".pptx") and "presentationml" in mime
+
+
+def test_pdf_to_image_png(registration, token, demo_pdf):
+    summary, blobs = ok(run(registration, token, "pdf_to_image", {
+        "input_file": dify_file("demo.pdf", demo_pdf), "output_format": "png",
+        "image_resolution": 120, "page_range": "1-2"}))
+    assert len(blobs) == 2
+    assert all(data.startswith(b"\x89PNG") for _, _, data in blobs)
+
+
+def test_pdf_to_text(registration, token, demo_pdf):
+    _, blobs = ok(run(registration, token, "pdf_to_text", {"input_file": dify_file("demo.pdf", demo_pdf)}))
+    name, _, data = blobs[0]
+    assert name.endswith(".txt") and len(data.decode("utf-8", "ignore").split()) > 10
+
+
+def test_pdf_to_pdfa(registration, token, demo_pdf):
+    _, blobs = ok(run(registration, token, "pdf_to_pdfa", {
+        "input_file": dify_file("demo.pdf", demo_pdf), "pdfa_version": "pdfA2b"}))
+    assert blobs[0][2].startswith(b"%PDF")
+
+
+def test_split_pdf_single_pages(registration, token, demo_pdf):
+    summary, blobs = ok(run(registration, token, "split_pdf", {
+        "input_file": dify_file("demo.pdf", demo_pdf), "mode": "singlepages", "value": "1-2"}))
+    assert len(blobs) == 2 and all(data.startswith(b"%PDF") for _, _, data in blobs)
+
+
+def test_rotate_and_delete_and_flatten(registration, token, demo_pdf):
+    for tool, params in [
+        ("rotate_pdf", {"angle": "90"}),
+        ("delete_pages", {"page_range": "1"}),
+        ("flatten_pdf", {}),
+    ]:
+        _, blobs = ok(run(registration, token, tool, {"input_file": dify_file("demo.pdf", demo_pdf), **params}))
+        assert blobs[0][2].startswith(b"%PDF"), tool
+
+
+def test_protect_then_unprotect(registration, token, demo_pdf):
+    _, blobs = ok(run(registration, token, "protect_pdf", {
+        "input_file": dify_file("demo.pdf", demo_pdf), "user_password": "s3cret"}))
+    protected = blobs[0][2]
+    # Opening the protected PDF without a password fails.
+    text, summary, _ = run(registration, token, "pdf_to_text", {"input_file": dify_file("p.pdf", protected)})
+    assert summary["status"] == "error"
+    # Unprotecting with the password succeeds.
+    _, blobs = ok(run(registration, token, "unprotect_pdf", {
+        "input_file": dify_file("p.pdf", protected), "password": "s3cret"}))
+    assert blobs[0][2].startswith(b"%PDF")
+
+
+def test_text_watermark(registration, token, demo_pdf):
+    _, blobs = ok(run(registration, token, "text_watermark_pdf", {
+        "input_file": dify_file("demo.pdf", demo_pdf), "text": "DRAFT", "style": "watermark", "opacity": 50}))
+    assert blobs[0][2].startswith(b"%PDF")
+
+
+def test_image_watermark(registration, token, demo_pdf, page_jpg):
+    _, blobs = ok(run(registration, token, "image_watermark_pdf", {
+        "input_file": dify_file("demo.pdf", demo_pdf),
+        "image_file": dify_file("logo.jpg", page_jpg, "image/jpeg"),
+        "style": "watermark", "opacity": 40, "scale": 30}))
+    assert blobs[0][2].startswith(b"%PDF")
+
+
 def test_regional_endpoint(registration, token):
     _, blobs = ok(run(registration, token, "convert_file", {
         "input_file": dify_file("sales.csv", CSV), "output_format": "pdf"}, region="eu"))

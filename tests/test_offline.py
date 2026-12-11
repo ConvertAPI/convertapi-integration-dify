@@ -11,15 +11,29 @@ from convertapi_client import (
     normalize_format,
     parse_parameters_json,
 )
+from tool_runtime import build_fields
 
 TOOLS = [
     "convert_file",
     "office_to_pdf",
+    "image_to_pdf",
     "pdf_to_word",
     "pdf_to_excel",
+    "pdf_to_powerpoint",
+    "pdf_to_image",
+    "pdf_to_text",
+    "pdf_to_pdfa",
     "merge_pdf",
+    "split_pdf",
+    "rotate_pdf",
+    "delete_pages",
+    "flatten_pdf",
+    "protect_pdf",
+    "unprotect_pdf",
     "compress_pdf",
     "ocr_pdf",
+    "text_watermark_pdf",
+    "image_watermark_pdf",
 ]
 
 
@@ -33,6 +47,24 @@ def test_plugin_loads_like_dify(registration):
     creds = {c.name: c for c in provider.credentials_schema}
     assert creds["api_token"].required is True
     assert creds["region"].default == "global"
+
+
+def test_ocr_language_codes_match_api(registration):
+    """The OCR language dropdown must use the API's BCP 47 codes (not fa/ua/zh-cn)."""
+    provider = registration.tools_configuration[0]
+    ocr = next(t for t in provider.tools if t.identity.name == "ocr_pdf")
+    language = next(p for p in ocr.parameters if p.name == "language")
+    codes = {o.value for o in language.options}
+    assert {"fr", "uk", "zh-Hans", "zh-Hant"} <= codes
+    assert not ({"fa", "ua", "zh-cn", "zh-tw"} & codes)
+
+
+def test_watermark_tool_has_required_second_file(registration):
+    """The image watermark tool must expose a required ImageFile input."""
+    provider = registration.tools_configuration[0]
+    wm = next(t for t in provider.tools if t.identity.name == "image_watermark_pdf")
+    image_file = next(p for p in wm.parameters if p.name == "image_file")
+    assert str(image_file.type) .endswith("file") and image_file.required is True
 
 
 class FakeResponse:
@@ -88,6 +120,18 @@ def test_request_shape_merge_and_region():
     assert [f[0] for f in kwargs["files"]] == ["Files[0]", "Files[1]"]
 
 
+def test_request_shape_extra_files_image_watermark():
+    c, s = client(FakeResponse(200, {"Files": [{"FileName": "wm.pdf", "FileData": "YQ=="}]}))
+    logo = InputFile("logo.png", b"\x89PNG", "image/png")
+    c.convert("pdf", "image-watermark", [PDF], {"Opacity": "50"}, {"ImageFile": logo})
+    url, kwargs = s.calls[0]
+    assert url == "https://v2.convertapi.com/convert/pdf/to/image-watermark"
+    fields = [f[0] for f in kwargs["files"]]
+    assert fields == ["File", "ImageFile"]
+    assert kwargs["files"][1][1][0] == "logo.png"
+    assert kwargs["data"] == {"Opacity": "50", "StoreFile": "false"}
+
+
 @pytest.mark.parametrize(
     "status,body,expected",
     [
@@ -106,6 +150,57 @@ def test_error_messages(status, body, expected):
         c.convert("pdf", "docx", [PDF])
     assert expected in str(err.value)
     assert "secret-token-value" not in str(err.value)
+
+
+def test_build_fields_preserves_passwords_but_trims_others():
+    fields = build_fields(
+        {"page_range": " 1-3 ", "password": "  s3cret  ", "user_password": " p@ss ", "extra_parameters": ""},
+        {"page_range": "PageRange", "password": "Password", "user_password": "UserPassword"},
+    )
+    assert fields["PageRange"] == "1-3"
+    # Passwords must reach the API exactly as typed, spaces included.
+    assert fields["Password"] == "  s3cret  "
+    assert fields["UserPassword"] == " p@ss "
+
+
+def test_pdf_to_image_tiff_multipage_through_tool(registration, monkeypatch):
+    """PDF to Image must send MultiPage=false for TIFF, overridable, and nothing for JPG."""
+    import tool_runtime
+    from convertapi_client import ConversionResult, OutputFile
+
+    captured: dict = {}
+
+    class FakeClient:
+        def __init__(self, credentials, session=None):
+            pass
+
+        def convert(self, source, target, files, parameters=None, extra_files=None):
+            captured["target"] = target
+            captured["fields"] = dict(parameters or {})
+            return ConversionResult(files=[OutputFile(f"demo.{target}", target, 4, b"II*\x00")], conversion_cost=1)
+
+    monkeypatch.setattr(tool_runtime, "ConvertApiClient", FakeClient)
+
+    from dify_plugin.entities.tool import ToolRuntime
+
+    cls = registration.get_tool_cls("convertapi", "pdf_to_image")
+
+    class FakeFile:
+        filename = "demo.pdf"
+        extension = ".pdf"
+        mime_type = "application/pdf"
+        blob = b"%PDF-1.4"
+
+    def run(params):
+        captured.clear()
+        inst = cls(runtime=ToolRuntime(credentials={"api_token": "x"}, user_id="t", session_id="t"), session=None)
+        list(inst._invoke({"input_file": FakeFile(), **params}))
+        return captured
+
+    assert run({"output_format": "tiff"})["fields"].get("MultiPage") == "false"
+    assert run({"output_format": "tiff", "extra_parameters": '{"MultiPage": true}'})["fields"].get("MultiPage") == "true"
+    jpg = run({"output_format": "jpg"})
+    assert jpg["target"] == "jpg" and "MultiPage" not in jpg["fields"]
 
 
 def test_missing_token_and_bad_region():

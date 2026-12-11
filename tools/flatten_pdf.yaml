@@ -1,0 +1,40 @@
+identity:
+  name: flatten_pdf
+  author: convertapi
+  label:
+    en_US: Flatten PDF
+description:
+  human:
+    en_US: Flatten a PDF so that form fields, annotations and layers become static page content.
+  llm: Flatten a PDF, merging form fields, widgets and annotations into the page content so they can no longer be edited.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to flatten.
+    llm_description: The PDF file to flatten.
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"FlattenText": false}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/flatten_pdf.py

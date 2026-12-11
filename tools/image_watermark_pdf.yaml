@@ -1,0 +1,95 @@
+identity:
+  name: image_watermark_pdf
+  author: convertapi
+  label:
+    en_US: Add Image Watermark
+description:
+  human:
+    en_US: Overlay an image (such as a logo) as a watermark or stamp on a PDF.
+  llm: Add an image watermark or stamp (for example a logo) to a PDF.
+parameters:
+  - name: input_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: PDF file
+    human_description:
+      en_US: The PDF to watermark.
+    llm_description: The PDF file to add an image watermark to.
+  - name: image_file
+    type: file
+    required: true
+    form: llm
+    label:
+      en_US: Watermark image
+    human_description:
+      en_US: The image to overlay, for example a PNG logo.
+    llm_description: The image file to overlay as the watermark (for example a PNG or JPG logo).
+  - name: style
+    type: select
+    required: false
+    default: watermark
+    form: form
+    label:
+      en_US: Style
+    human_description:
+      en_US: Watermark (tiled/centered, semi-transparent) or stamp (placed once).
+    llm_description: "watermark for a semi-transparent overlay, or stamp for a single placement."
+    options:
+      - value: watermark
+        label:
+          en_US: Watermark
+      - value: stamp
+        label:
+          en_US: Stamp
+  - name: opacity
+    type: number
+    required: false
+    default: 100
+    form: form
+    label:
+      en_US: Opacity
+    human_description:
+      en_US: Opacity from 0 (invisible) to 100 (solid).
+    llm_description: Opacity level from 0 to 100 (default 100).
+  - name: scale
+    type: number
+    required: false
+    default: 100
+    form: form
+    label:
+      en_US: Scale
+    human_description:
+      en_US: Scale of the image watermark in percent.
+    llm_description: Scale of the image watermark in percent (default 100).
+  - name: page_range
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Page range
+    human_description:
+      en_US: Pages to watermark, for example 1-10 or 1,2,5. Leave empty for all pages.
+    llm_description: Pages to watermark, for example 1-10 or 1,2,5. Leave empty for all pages.
+  - name: password
+    type: secret-input
+    required: false
+    form: form
+    label:
+      en_US: Open password
+    human_description:
+      en_US: Password of a protected input document.
+    llm_description: Password to open a protected input document.
+  - name: extra_parameters
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: Extra parameters (JSON)
+    human_description:
+      en_US: 'Optional ConvertAPI parameters as a JSON object, for example {"VerticalAlignment": "bottom"}. See the converter page on convertapi.com for the full list.'
+    llm_description: Optional JSON object of extra ConvertAPI conversion parameters.
+extra:
+  python:
+    source: tools/image_watermark_pdf.py

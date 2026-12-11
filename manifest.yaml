@@ -1,11 +1,11 @@
-version: 0.1.0
+version: 0.2.0
 type: plugin
 author: convertapi
 name: convertapi
 label:
   en_US: ConvertAPI
 description:
-  en_US: Convert files between 300+ formats with ConvertAPI. Office and HTML to PDF, PDF to Word and Excel, merge, compress and OCR PDFs, all with Dify file inputs and outputs.
+  en_US: Convert files between 300+ formats and run a full PDF toolkit with ConvertAPI. Office, HTML and images to PDF; PDF to Word, Excel, PowerPoint, images and text; merge, split, compress, rotate, delete pages, flatten, protect, OCR and watermark PDFs, all with Dify file inputs and outputs.
 icon: icon.svg
 resource:
   memory: 268435456

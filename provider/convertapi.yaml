@@ -4,7 +4,7 @@ identity:
   label:
     en_US: ConvertAPI
   description:
-    en_US: Convert files between 300+ formats with ConvertAPI. Office and HTML to PDF, PDF to Word and Excel, merge, compress and OCR PDFs.
+    en_US: Convert files between 300+ formats and run a full PDF toolkit with ConvertAPI. Office, HTML and images to PDF; PDF to Word, Excel, PowerPoint, images and text; merge, split, compress, rotate, delete pages, flatten, protect, OCR and watermark PDFs.
   icon: icon.svg
   tags:
     - productivity
@@ -53,11 +53,24 @@ credentials_for_provider:
 tools:
   - tools/convert_file.yaml
   - tools/office_to_pdf.yaml
+  - tools/image_to_pdf.yaml
   - tools/pdf_to_word.yaml
   - tools/pdf_to_excel.yaml
+  - tools/pdf_to_powerpoint.yaml
+  - tools/pdf_to_image.yaml
+  - tools/pdf_to_text.yaml
+  - tools/pdf_to_pdfa.yaml
   - tools/merge_pdf.yaml
+  - tools/split_pdf.yaml
+  - tools/rotate_pdf.yaml
+  - tools/delete_pages.yaml
+  - tools/flatten_pdf.yaml
+  - tools/protect_pdf.yaml
+  - tools/unprotect_pdf.yaml
   - tools/compress_pdf.yaml
   - tools/ocr_pdf.yaml
+  - tools/text_watermark_pdf.yaml
+  - tools/image_watermark_pdf.yaml
 extra:
   python:
     source: provider/convertapi.py

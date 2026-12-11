@@ -30,8 +30,10 @@ REGION_BASE_URLS = {
 CONNECT_TIMEOUT_SECONDS = 15
 # ConvertAPI's own conversion timeout defaults to 900 s for the largest jobs.
 READ_TIMEOUT_SECONDS = 960
-USER_AGENT = "ConvertAPI-Dify-Plugin/0.1.0"
-FORMAT_PATTERN = re.compile(r"^[a-z0-9]{1,20}$")
+USER_AGENT = "ConvertAPI-Dify-Plugin/0.2.0"
+# Source and destination slugs are short and lowercase; some destinations contain
+# a hyphen, e.g. delete-pages, text-watermark, image-watermark.
+FORMAT_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,29}$")
 
 
 class ConvertApiError(Exception):
@@ -201,6 +203,7 @@ class ConvertApiClient:
         target_format: str,
         files: list[InputFile],
         parameters: dict[str, str] | None = None,
+        extra_files: dict[str, InputFile] | None = None,
     ) -> ConversionResult:
         source_format = normalize_format(source_format)
         target_format = normalize_format(target_format)
@@ -220,6 +223,9 @@ class ConvertApiClient:
                 (f"Files[{index}]", (item.filename, item.content, item.mime_type))
                 for index, item in enumerate(files)
             ]
+        # Secondary named files, e.g. the ImageFile of an image watermark.
+        for field_name, item in (extra_files or {}).items():
+            multipart.append((field_name, (item.filename, item.content, item.mime_type)))
 
         url = f"{self.base_url}/convert/{source_format}/to/{target_format}"
         try:
